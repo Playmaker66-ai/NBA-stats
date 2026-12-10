@@ -1,0 +1,35 @@
+name: Mise a jour NBA quotidienne 09h00
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 09h00 heure de Paris (hiver CET)
+  workflow_dispatch: # Permet de lancer la mise à jour manuellement en 1 clic
+
+permissions:
+  contents: write
+
+jobs:
+  update-nba-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer nba_api
+        run: pip install nba_api
+
+      - name: Executer la mise a jour des stats NBA
+        run: python update_nba.py
+
+      - name: Publier nba_data.json
+        run: |
+          git config user.name "NBA Stats Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add nba_data.json
+          git diff --staged --quiet || git commit -m "MAJ auto stats NBA 09h00"
+          git push
